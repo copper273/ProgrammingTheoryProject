@@ -1,37 +1,69 @@
 using UnityEngine;
+using UnityEngine.SceneManagement; // for SceneManager
+using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
 {
     [Header("Assign your shape instances in the Inspector")]
     public Shape[] shapes;
 
+    [Header("UI References")]
+    public Button restartButton; // assign in Inspector
+
+    private bool gameStopped = false;
+
+    void Start()
+    {
+        if (restartButton != null)
+            restartButton.gameObject.SetActive(false); // hide on start
+    }
+
     void Update()
     {
+        if (gameStopped) return; // stop updates when stopped
+
         float dt = Time.deltaTime;
 
-        // Call the abstract method — polymorphism chooses the right override
         foreach (var s in shapes)
         {
             if (s == null) continue;
             s.MoveShape(dt);
         }
 
-        // Quick demo controls (not required):
-        if (Input.GetKeyDown(KeyCode.C))
+        if (Input.GetKeyDown(KeyCode.Space))
         {
-            foreach (var s in shapes)
-            {
-                if (s == null) continue;
-                s.ChangeColor(Random.ColorHSV(0f,1f, 0.6f,1f, 0.6f,1f));
-            }
+            RecolorAll();
         }
-        if (Input.GetKeyDown(KeyCode.Plus) || Input.GetKeyDown(KeyCode.KeypadPlus))
+    }
+
+    public void StopGame()
+    {
+        gameStopped = true;
+        Debug.Log("Game stopped!");
+
+        foreach (var s in shapes)
         {
-            foreach (var s in shapes) if (s) s.Speed += 30f;
+            if (s == null) continue;
+            s.Speed = 0f;
         }
-        if (Input.GetKeyDown(KeyCode.Minus) || Input.GetKeyDown(KeyCode.KeypadMinus))
+
+        if (restartButton != null)
+            restartButton.gameObject.SetActive(true); // show restart button
+    }
+
+    public void RestartGame()
+    {
+        Debug.Log("Restarting game...");
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    void RecolorAll()
+    {
+        foreach (var s in shapes)
         {
-            foreach (var s in shapes) if (s) s.Speed = Mathf.Max(0f, s.Speed - 30f);
+            if (!s) continue;
+            var c = Random.ColorHSV(0f, 1f, 0.6f, 1f, 0.6f, 1f);
+            s.ChangeColor(c);
         }
     }
 }
